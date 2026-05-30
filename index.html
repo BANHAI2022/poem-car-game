@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 古诗词填空闯关游戏 - 初中版 (增强版)</title>
+    <style>
+        :root {
+            --bg: #f5f0e8;
+            --card-bg: #fffef9;
+            --primary: #8b4513;
+            --gold: #d4a017;
+            --accent: #c0392b;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --text: #3e2723;
+            --text-light: #6d4c41;
+            --border: #d7ccc8;
+            --progress-bg: #e8d5c4;
+            --progress-fill: linear-gradient(90deg, #f39c12, #e67e22, #d35400);
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-title: 'STKaiti','KaiTi','楷体','Noto Serif SC','SimSun',serif;
+            --font-body: 'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:var(--font-body);
+            background:linear-gradient(160deg,#fdf6e3 0%,#f5ebe0 30%,#efe0cc 60%,#faf3e6 100%);
+            min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;
+            position:relative;overflow-x:hidden;
+        }
+        body::before{
+            content:'';position:fixed;top:-50%;left:-30%;width:160%;height:160%;
+            background:radial-gradient(ellipse at 20% 20%,rgba(212,160,23,0.04) 0%,transparent 50%),
+            radial-gradient(ellipse at 80% 60%,rgba(139,69,19,0.04) 0%,transparent 50%),
+            radial-gradient(ellipse at 50% 80%,rgba(192,57,43,0.03) 0%,transparent 50%);
+            pointer-events:none;z-index:0;
+        }
+        .floating-particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+        .particle{position:absolute;font-size:24px;opacity:0.15;animation:floatUp 12s infinite ease-in;pointer-events:none;}
+        @keyframes floatUp{0%{transform:translateY(105vh) rotate(0deg) scale(0.5);opacity:0;}10%{opacity:0.2;}80%{opacity:0.1;}100%{transform:translateY(-10vh) rotate(360deg) scale(1.2);opacity:0;}}
+
+        .game-container{
+            position:relative;z-index:1;width:100%;max-width:540px;background:var(--card-bg);
+            border-radius:24px;box-shadow:var(--shadow-lg),0 0 0 1px rgba(139,69,19,0.06);
+            padding:28px 24px 24px;display:flex;flex-direction:column;gap:18px;
+            border:1px solid var(--border);transition:all var(--transition);
+        }
+        .game-container::before{
+            content:'';position:absolute;top:0;left:20px;right:20px;height:4px;
+            background:linear-gradient(90deg,#d4a017,#c0392b,#d4a017);border-radius:0 0 8px 8px;opacity:0.7;
+        }
+        .game-header{text-align:center;padding-top:8px;}
+        .game-title{font-family:var(--font-title);font-size:2rem;font-weight:bold;color:var(--primary);letter-spacing:2px;text-shadow:1px 1px 2px rgba(139,69,19,0.1);}
+        .game-subtitle{font-size:0.85rem;color:var(--text-light);margin-top:2px;letter-spacing:1px;}
+
+        .info-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#faf7f2;border-radius:var(--radius-sm);padding:14px 16px;border:1px solid var(--border);}
+        .info-item{display:flex;align-items:center;gap:6px;font-size:0.9rem;color:var(--text);font-weight:500;}
+        .info-item .icon{font-size:1.3rem;}
+        .info-value{font-weight:bold;color:var(--accent);font-size:1rem;min-width:24px;text-align:center;transition:all var(--transition);}
+        .info-value.pulse{animation:pulseVal 0.5s ease-out;}
+        @keyframes pulseVal{0%,100%{transform:scale(1);}50%{transform:scale(1.35);color:#f39c12;}}
+
+        .score-section{display:flex;flex-direction:column;gap:8px;}
+        .score-display{display:flex;align-items:center;justify-content:space-between;font-size:1.1rem;font-weight:bold;color:var(--primary);}
+        .score-number{font-size:2rem;color:var(--accent);font-weight:900;transition:all var(--transition);}
+        .score-number.big-pulse{animation:bigPulse 0.6s ease-out;}
+        @keyframes bigPulse{0%,100%{transform:scale(1);}30%{transform:scale(1.25);color:#f39c12;}60%{transform:scale(0.95);}}
+        .reward-badge{font-size:0.75rem;background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;padding:4px 10px;border-radius:20px;letter-spacing:1px;}
+
+        .progress-container{position:relative;background:var(--progress-bg);border-radius:20px;height:18px;overflow:hidden;border:1px solid var(--border);}
+        .progress-bar{height:100%;background:var(--progress-fill);border-radius:20px;transition:width 0.5s ease;position:relative;}
+        .progress-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.7rem;font-weight:bold;color:#5d4037;z-index:2;text-shadow:0 0 4px rgba(255,255,255,0.7);}
+        .progress-icon{position:absolute;right:-6px;top:50%;transform:translateY(-50%);font-size:1.4rem;z-index:3;}
+
+        .question-card{background:linear-gradient(135deg,#fffef9 0%,#fdf8f0 100%);border-radius:var(--radius);padding:24px 20px;border:2px solid var(--border);text-align:center;transition:all var(--transition);box-shadow:var(--shadow);}
+        .question-card.correct-flash{border-color:#27ae60!important;box-shadow:0 0 30px rgba(39,174,96,0.4)!important;}
+        .question-card.wrong-flash{border-color:#e74c3c!important;box-shadow:0 0 30px rgba(231,76,60,0.4)!important;}
+        .question-difficulty{display:inline-block;font-size:0.75rem;background:#f0e6d8;color:#8b4513;padding:3px 10px;border-radius:12px;margin-bottom:10px;}
+        .question-source{font-size:0.7rem;color:#999;margin-bottom:6px;}
+        .question-text{font-family:var(--font-title);font-size:1.5rem;font-weight:bold;color:var(--text);line-height:1.8;letter-spacing:2px;}
+        .question-blank{display:inline-block;min-width:60px;border-bottom:3px dashed #c0392b;color:#c0392b;padding:0 8px;margin:0 4px;}
+
+        .input-group{display:flex;gap:10px;align-items:center;}
+        .answer-input{flex:1;padding:14px 18px;font-size:1.1rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:#fffef9;color:var(--text);outline:none;letter-spacing:1px;font-family:var(--font-body);}
+        .answer-input:focus{border-color:#d4a017;box-shadow:0 0 0 4px rgba(212,160,23,0.1);}
+        .answer-input:disabled{background:#f5f0e8;cursor:not-allowed;}
+
+        .btn{padding:12px 20px;font-size:0.95rem;font-weight:bold;border:none;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:1px;transition:all var(--transition);font-family:var(--font-body);white-space:nowrap;}
+        .btn:active{transform:scale(0.94);}
+        .btn-submit{background:linear-gradient(135deg,#c0392b,#a93226);color:#fff;box-shadow:0 4px 14px rgba(192,57,43,0.3);}
+        .btn-skip{background:#f5f0e8;color:#8b4513;border:1px solid var(--border);}
+        .btn-garage{background:linear-gradient(135deg,#2c3e50,#34495e);color:#fff;position:relative;}
+        .badge-dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;background:#e74c3c;border-radius:50%;animation:dotBlink 1s infinite;}
+        @keyframes dotBlink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+        .btn-synth{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;font-size:0.8rem;padding:6px 12px;border-radius:20px;}
+        .btn-synth:disabled{background:#ccc;cursor:not-allowed;}
+
+        .toolbar{display:flex;justify-content:center;gap:18px;font-size:0.8rem;color:var(--text-light);margin-top:4px;}
+        .tool-link{background:none;border:none;color:var(--primary);cursor:pointer;text-decoration:underline;font-size:0.8rem;padding:4px 8px;transition:all var(--transition);}
+        .tool-link:hover{color:#c0392b;}
+
+        .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:500;display:flex;justify-content:center;align-items:center;backdrop-filter:blur(3px);}
+        .modal{background:#fffef9;border-radius:20px;padding:24px;width:90%;max-width:480px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);border:2px solid var(--border);animation:popIn 0.35s ease;}
+        @keyframes popIn{from{transform:scale(0.8) translateY(30px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:2px solid #f0e6d8;padding-bottom:12px;}
+        .modal-title{font-family:var(--font-title);font-size:1.5rem;color:var(--primary);}
+        .btn-close{background:transparent;color:#8b4513;font-size:1.5rem;border:none;cursor:pointer;transition:all var(--transition);}
+        .btn-close:hover{color:#c0392b;transform:rotate(90deg);}
+
+        .garage-list{display:flex;flex-direction:column;gap:10px;}
+        .garage-item{display:flex;align-items:center;justify-content:space-between;background:#faf7f2;border-radius:12px;padding:10px 14px;border:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+        .garage-car-image{width:48px;height:48px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+        .garage-car-img{width:100%;height:100%;object-fit:contain;display:none;}
+        .garage-car-emoji{font-size:2.2rem;display:inline-block;}
+        .garage-car-info{flex:1;min-width:100px;}
+        .garage-car-name{font-weight:bold;color:var(--text);}
+        .garage-car-level{font-size:0.7rem;color:#999;}
+        .garage-car-count{font-weight:bold;font-size:1.2rem;color:var(--accent);}
+
+        .wrong-item{background:#fef9f4;border:1px solid #edd9c7;border-radius:10px;padding:12px;margin-bottom:8px;font-size:0.9rem;}
+        .wrong-q{font-weight:bold;margin-bottom:4px;}
+        .wrong-ans{color:#27ae60;}
+        .wrong-user{color:#e74c3c;}
+        .wrong-src{font-size:0.7rem;color:#999;}
+
+        .message-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:1000;padding:12px 24px;border-radius:30px;font-weight:bold;animation:slideDown 0.4s ease-out, fadeOut 0.4s 1.6s ease-out forwards;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,0.2);}
+        .toast-success{background:#27ae60;color:#fff;}
+        .toast-error{background:#e74c3c;color:#fff;}
+        .toast-reward{background:linear-gradient(135deg,#f39c12,#d35400);color:#fff;}
+        @keyframes slideDown{from{transform:translateX(-50%) translateY(-80px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+        @keyframes fadeOut{from{opacity:1;}to{opacity:0;transform:translateX(-50%) translateY(-20px);}}
+
+        .confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+        .confetti-piece{position:absolute;font-size:2rem;animation:confettiFall 2.5s ease-out forwards;}
+        @keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1;}100%{transform:translateY(105vh) rotate(720deg);opacity:0;}}
+        @media(max-width:480px){.game-container{padding:16px 12px;}.question-text{font-size:1.2rem;}.btn{padding:10px 14px;font-size:0.85rem;}}
+    </style>
+</head>
+<body>
+<div class="floating-particles" id="particles"></div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="game-container" id="gameContainer">
+    <div class="game-header">
+        <h1 class="game-title">📜 诗词闯关</h1>
+        <p class="game-subtitle">七年级~九年级 · 积分挑战 · 车库合成</p>
+    </div>
+
+    <div class="info-bar">
+        <div class="info-item"><span class="icon">🏁</span>关卡：<span class="info-value" id="levelDisplay">1</span></div>
+        <div class="info-item"><span class="icon">📝</span>题号：<span class="info-value" id="questionNumDisplay">1/10</span></div>
+        <button class="btn btn-garage" id="btnGarage">🏠 车库<span class="badge-dot" id="garageDot" style="display:none;"></span></button>
+    </div>
+
+    <div class="score-section">
+        <div class="score-display">
+            <span>⭐ 积分：</span><span class="score-number" id="scoreDisplay">0</span>
+            <span class="reward-badge" id="nextRewardBadge">🎯 距奖励:100分</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width:0%;"></div>
+            <span class="progress-text" id="progressText">0/100</span>
+            <span class="progress-icon" id="progressIcon">🎁</span>
+        </div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+        <div class="question-difficulty" id="difficultyBadge">⭐ 难度：七年级上</div>
+        <div class="question-source" id="questionSource"></div>
+        <div class="question-text" id="questionText">____</div>
+        <div class="question-hint" id="questionHint" style="font-size:0.8rem;color:#999;margin-top:6px;"></div>
+    </div>
+
+    <div class="input-group">
+        <input type="text" class="answer-input" id="answerInput" placeholder="填写答案..." autocomplete="off">
+        <button class="btn btn-submit" id="btnSubmit">✅ 提交</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-skip" id="btnSkip">⏭️ 跳过 (-10分)</button>
+        <span style="flex:1;text-align:right;font-size:0.75rem;color:#999;">答对+10 答错/跳过-10</span>
+    </div>
+    <div class="toolbar">
+        <button class="tool-link" id="btnWrongBook">📋 错题本</button>
+        <button class="tool-link" id="btnReset">🔄 重置游戏</button>
+        <button class="tool-link" id="btnUpdateBank">🌐 更新题库</button>
+    </div>
+</div>
+
+<!-- 车库弹窗 -->
+<div class="modal-overlay" id="garageModal" style="display:none;">
+    <div class="modal">
+        <div class="modal-header"><span class="modal-title">🏠 我的车库</span><button class="btn-close" id="btnCloseGarage">✕</button></div>
+        <div class="garage-list" id="garageList"></div>
+        <div style="text-align:center;font-size:0.7rem;color:#999;margin-top:10px;">💡 两辆相同车可合成一辆高级车</div>
+    </div>
+</div>
+
+<!-- 错题本弹窗 -->
+<div class="modal-overlay" id="wrongBookModal" style="display:none;">
+    <div class="modal">
+        <div class="modal-header"><span class="modal-title">📋 错题本</span><button class="btn-close" id="btnCloseWrongBook">✕</button></div>
+        <div id="wrongBookList" style="max-height:60vh;overflow-y:auto;"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;">
+            <span style="font-size:0.7rem;color:#999;">共 <span id="wrongCount">0</span> 道错题</span>
+            <button class="btn btn-skip" id="btnClearWrong" style="padding:6px 12px;font-size:0.75rem;">🗑️ 清空错题</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ==================== 默认本地题库 ====================
+    const DEFAULT_QUESTION_BANK = [
+        { q: '床前明月光，____。', a: '疑是地上霜', hint: '李白《静夜思》', src: '七年级上册', diff: 1 },
+        { q: '白日依山尽，____。', a: '黄河入海流', hint: '王之涣《登鹳雀楼》', src: '七年级上册', diff: 1 },
+        { q: '春眠不觉晓，____。', a: '处处闻啼鸟', hint: '孟浩然《春晓》', src: '七年级上册', diff: 1 },
+        { q: '____，粒粒皆辛苦。', a: '谁知盘中餐', hint: '李绅《悯农》', src: '七年级上册', diff: 1 },
+        { q: '鹅，鹅，鹅，____。', a: '曲项向天歌', hint: '骆宾王《咏鹅》', src: '七年级上册', diff: 1 },
+        { q: '____，疑是银河落九天。', a: '飞流直下三千尺', hint: '李白《望庐山瀑布》', src: '七年级上册', diff: 1 },
+        { q: '两岸青山相对出，____。', a: '孤帆一片日边来', hint: '李白《望天门山》', src: '七年级上册', diff: 1 },
+        { q: '____，淡妆浓抹总相宜。', a: '欲把西湖比西子', hint: '苏轼《饮湖上初晴后雨》', src: '七年级上册', diff: 1 },
+        { q: '等闲识得东风面，____。', a: '万紫千红总是春', hint: '朱熹《春日》', src: '七年级上册', diff: 1 },
+        { q: '____，小桥流水人家。', a: '枯藤老树昏鸦', hint: '马致远《天净沙·秋思》', src: '七年级上册', diff: 1 },
+        { q: '海日生残夜，____。', a: '江春入旧年', hint: '王湾《次北固山下》', src: '七年级上册', diff: 1 },
+        { q: '____，归雁洛阳边。', a: '乡书何处达', hint: '王湾《次北固山下》', src: '七年级上册', diff: 1 },
+        { q: '____，明月来相照。', a: '深林人不知', hint: '王维《竹里馆》', src: '七年级下册', diff: 2 },
+        { q: '谁家玉笛暗飞声，____。', a: '散入春风满洛城', hint: '李白《春夜洛城闻笛》', src: '七年级下册', diff: 2 },
+        { q: '____，双袖龙钟泪不干。', a: '故园东望路漫漫', hint: '岑参《逢入京使》', src: '七年级下册', diff: 2 },
+        { q: '____，惟解漫天作雪飞。', a: '杨花榆荚无才思', hint: '韩愈《晚春》', src: '七年级下册', diff: 2 },
+        { q: '念天地之悠悠，____。', a: '独怆然而涕下', hint: '陈子昂《登幽州台歌》', src: '七年级下册', diff: 2 },
+        { q: '____，一览众山小。', a: '会当凌绝顶', hint: '杜甫《望岳》', src: '七年级下册', diff: 2 },
+        { q: '不畏浮云遮望眼，____。', a: '自缘身在最高层', hint: '王安石《登飞来峰》', src: '七年级下册', diff: 2 },
+        { q: '____，柳暗花明又一村。', a: '山重水复疑无路', hint: '陆游《游山西村》', src: '七年级下册', diff: 2 },
+        { q: '落红不是无情物，____。', a: '化作春泥更护花', hint: '龚自珍《己亥杂诗》', src: '七年级下册', diff: 2 },
+        { q: '____，隔江犹唱后庭花。', a: '商女不知亡国恨', hint: '杜牧《泊秦淮》', src: '七年级下册', diff: 2 },
+        { q: '____，不问苍生问鬼神。', a: '可怜夜半虚前席', hint: '李商隐《贾生》', src: '七年级下册', diff: 2 },
+        { q: '____，长河落日圆。', a: '大漠孤烟直', hint: '王维《使至塞上》', src: '八年级上册', diff: 3 },
+        { q: '____，云生结海楼。', a: '月下飞天镜', hint: '李白《渡荆门送别》', src: '八年级上册', diff: 3 },
+        { q: '几处早莺争暖树，____。', a: '谁家新燕啄春泥', hint: '白居易《钱塘湖春行》', src: '八年级上册', diff: 3 },
+        { q: '____，铜雀春深锁二乔。', a: '东风不与周郎便', hint: '杜牧《赤壁》', src: '八年级上册', diff: 3 },
+        { q: '____，自将磨洗认前朝。', a: '折戟沉沙铁未销', hint: '杜牧《赤壁》', src: '八年级上册', diff: 3 },
+        { q: '天接云涛连晓雾，____。', a: '星河欲转千帆舞', hint: '李清照《渔家傲》', src: '八年级上册', diff: 3 },
+        { q: '____，恨别鸟惊心。', a: '感时花溅泪', hint: '杜甫《春望》', src: '八年级上册', diff: 3 },
+        { q: '____，甲光向日金鳞开。', a: '黑云压城城欲摧', hint: '李贺《雁门太守行》', src: '八年级上册', diff: 3 },
+        { q: '____，学诗谩有惊人句。', a: '我报路长嗟日暮', hint: '李清照《渔家傲》', src: '八年级上册', diff: 3 },
+        { q: '采菊东篱下，____。', a: '悠然见南山', hint: '陶渊明《饮酒》', src: '八年级上册', diff: 3 },
+        { q: '____，在水一方。', a: '所谓伊人', hint: '《诗经·蒹葭》', src: '八年级下册', diff: 4 },
+        { q: '____，君子好逑。', a: '窈窕淑女', hint: '《诗经·关雎》', src: '八年级下册', diff: 4 },
+        { q: '____，儿女共沾巾。', a: '无为在歧路', hint: '王勃《送杜少府之任蜀州》', src: '八年级下册', diff: 4 },
+        { q: '气蒸云梦泽，____。', a: '波撼岳阳城', hint: '孟浩然《望洞庭湖赠张丞相》', src: '八年级下册', diff: 4 },
+        { q: '____，禅房花木深。', a: '曲径通幽处', hint: '常建《题破山寺后禅院》', src: '八年级下册', diff: 4 },
+        { q: '____，只有香如故。', a: '零落成泥碾作尘', hint: '陆游《卜算子·咏梅》', src: '八年级下册', diff: 4 },
+        { q: '____，寂寞沙洲冷。', a: '拣尽寒枝不肯栖', hint: '苏轼《卜算子·黄州定慧院寓居作》', src: '八年级下册', diff: 4 },
+        { q: '____，缥缈孤鸿影。', a: '谁见幽人独往来', hint: '苏轼《卜算子·黄州定慧院寓居作》', src: '八年级下册', diff: 4 },
+        { q: '____，死者长已矣。', a: '存者且偷生', hint: '杜甫《石壕吏》', src: '八年级下册', diff: 4 },
+        { q: '安得广厦千万间，____。', a: '大庇天下寒士俱欢颜', hint: '杜甫《茅屋为秋风所破歌》', src: '八年级下册', diff: 4 },
+        { q: '____，月是故乡明。', a: '露从今夜白', hint: '杜甫《月夜忆舍弟》', src: '九年级上册', diff: 5 },
+        { q: '____，雪拥蓝关马不前。', a: '云横秦岭家何在', hint: '韩愈《左迁至蓝关示侄孙湘》', src: '九年级上册', diff: 5 },
+        { q: '____，人迹板桥霜。', a: '鸡声茅店月', hint: '温庭筠《商山早行》', src: '九年级上册', diff: 5 },
+        { q: '____，在乎山水之间也。', a: '醉翁之意不在酒', hint: '欧阳修《醉翁亭记》', src: '九年级上册', diff: 5 },
+        { q: '____，千里共婵娟。', a: '但愿人长久', hint: '苏轼《水调歌头》', src: '九年级上册', diff: 5 },
+        { q: '____，月有阴晴圆缺。', a: '人有悲欢离合', hint: '苏轼《水调歌头》', src: '九年级上册', diff: 5 },
+        { q: '____，忽复乘舟梦日边。', a: '闲来垂钓碧溪上', hint: '李白《行路难》', src: '九年级上册', diff: 5 },
+        { q: '长风破浪会有时，____。', a: '直挂云帆济沧海', hint: '李白《行路难》', src: '九年级上册', diff: 5 },
+        { q: '____，病树前头万木春。', a: '沉舟侧畔千帆过', hint: '刘禹锡《酬乐天扬州初逢席上见赠》', src: '九年级上册', diff: 5 },
+        { q: '____，何似在人间。', a: '起舞弄清影', hint: '苏轼《水调歌头》', src: '九年级上册', diff: 5 },
+        { q: '____，衡阳雁去无留意。', a: '塞下秋来风景异', hint: '范仲淹《渔家傲·秋思》', src: '九年级下册', diff: 6 },
+        { q: '____，燕然未勒归无计。', a: '浊酒一杯家万里', hint: '范仲淹《渔家傲·秋思》', src: '九年级下册', diff: 6 },
+        { q: '____，西北望，射天狼。', a: '会挽雕弓如满月', hint: '苏轼《江城子·密州出猎》', src: '九年级下册', diff: 6 },
+        { q: '____，赢得生前身后名。', a: '了却君王天下事', hint: '辛弃疾《破阵子》', src: '九年级下册', diff: 6 },
+        { q: '____，弓如霹雳弦惊。', a: '马作的卢飞快', hint: '辛弃疾《破阵子》', src: '九年级下册', diff: 6 },
+        { q: '____，殊未屑！', a: '苦将侬强派作蛾眉', hint: '秋瑾《满江红》', src: '九年级下册', diff: 6 },
+        { q: '____，吹笛到天明。', a: '杏花疏影里', hint: '陈与义《临江仙》', src: '九年级下册', diff: 6 },
+        { q: '____，宫阙万间都做了土。', a: '伤心秦汉经行处', hint: '张养浩《山坡羊·潼关怀古》', src: '九年级下册', diff: 6 },
+        { q: '山河破碎风飘絮，____。', a: '身世浮沉雨打萍', hint: '文天祥《过零丁洋》', src: '九年级下册', diff: 6 },
+        { q: '人生自古谁无死，____。', a: '留取丹心照汗青', hint: '文天祥《过零丁洋》', src: '九年级下册', diff: 6 }
+    ];
+
+    // ==================== 车辆体系（含可替换真实图片URL） ====================
+    const carLevels = [
+        { name: '五菱宏光', icon: '🚗', level: 1, imageUrl: '' },   // 可替换为真实图片URL
+        { name: '比亚迪', icon: '🚙', level: 2, imageUrl: '' },
+        { name: '特斯拉', icon: '🚘', level: 3, imageUrl: '' },
+        { name: '宝马', icon: '🏎️', level: 4, imageUrl: '' },
+        { name: '奔驰', icon: '🚖', level: 5, imageUrl: '' },
+        { name: '兰博基尼', icon: '🏎️💨', level: 6, imageUrl: '' },
+        { name: '法拉利', icon: '🏁', level: 7, imageUrl: '' },
+        { name: '布加迪', icon: '👑', level: 8, imageUrl: '' }
+    ];
+
+    // ==================== 全局状态 ====================
+    let activeQuestionBank = [...DEFAULT_QUESTION_BANK];
+    let score = 0;
+    let currentQuestionIndex = 0;
+    let rewardMilestone = 0;
+    let garage = {};                 // {levelIndex: count}
+    let wrongBook = [];             // {q, a, userA, src, timestamp}
+    let usedQuestionsPerDiff = {};
+    let currentQuestion = null;
+    let isAnswerLocked = false;
+
+    // 初始化usedQuestionsPerDiff
+    function resetUsedQuestions() {
+        usedQuestionsPerDiff = {};
+        for (let d = 1; d <= 6; d++) usedQuestionsPerDiff[d] = [];
+    }
+    resetUsedQuestions();
+
+    // ==================== DOM元素 ====================
+    const $ = (id) => document.getElementById(id);
+    const $scoreDisplay = $('scoreDisplay');
+    const $progressBar = $('progressBar');
+    const $progressText = $('progressText');
+    const $progressIcon = $('progressIcon');
+    const $nextRewardBadge = $('nextRewardBadge');
+    const $levelDisplay = $('levelDisplay');
+    const $questionNumDisplay = $('questionNumDisplay');
+    const $difficultyBadge = $('difficultyBadge');
+    const $questionSource = $('questionSource');
+    const $questionText = $('questionText');
+    const $questionHint = $('questionHint');
+    const $questionCard = $('questionCard');
+    const $answerInput = $('answerInput');
+    const $btnSubmit = $('btnSubmit');
+    const $btnSkip = $('btnSkip');
+    const $btnGarage = $('btnGarage');
+    const $garageDot = $('garageDot');
+    const $garageModal = $('garageModal');
+    const $garageList = $('garageList');
+    const $btnCloseGarage = $('btnCloseGarage');
+    const $wrongBookModal = $('wrongBookModal');
+    const $wrongBookList = $('wrongBookList');
+    const $wrongCount = $('wrongCount');
+    const $btnClearWrong = $('btnClearWrong');
+    const $confettiContainer = $('confettiContainer');
+    const $particlesContainer = $('particles');
+
+    // ==================== 工具函数 ====================
+    function getCurrentLevel() { return Math.floor(currentQuestionIndex / 10) + 1; }
+    function getCurrentDifficulty() { return Math.min(getCurrentLevel(), 6); }
+    function getQuestionNumInLevel() { return (currentQuestionIndex % 10) + 1; }
+    function getProgressData() {
+        const progress = score % 100;
+        const nextMilestone = (rewardMilestone + 1) * 100;
+        const remaining = nextMilestone - score;
+        return { progress, nextMilestone, remaining };
+    }
+    function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+
+    // ==================== 题库版本标识 ====================
+    function getQuestionBankVersion() {
+        return activeQuestionBank.length + '_' + JSON.stringify(activeQuestionBank).length;
+    }
+
+    // ==================== 存档功能 ====================
+    function saveGame() {
+        const state = {
+            score, currentQuestionIndex, rewardMilestone, garage, wrongBook, usedQuestionsPerDiff,
+            questionBankVersion: getQuestionBankVersion()
+        };
+        localStorage.setItem('poemGameState', JSON.stringify(state));
+    }
+
+    function loadGameState() {
+        const raw = localStorage.getItem('poemGameState');
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch(e) { return null; }
+    }
+
+    function loadActiveQuestionBank() {
+        const cached = localStorage.getItem('poemQuestionBank');
+        if (cached) {
+            try {
+                const arr = JSON.parse(cached);
+                if (Array.isArray(arr) && arr.length > 0 && arr[0].q && arr[0].a) {
+                    activeQuestionBank = arr;
+                    return;
+                }
+            } catch(e) {}
+        }
+        activeQuestionBank = [...DEFAULT_QUESTION_BANK];
+    }
+
+    function saveQuestionBankCache() {
+        localStorage.setItem('poemQuestionBank', JSON.stringify(activeQuestionBank));
+    }
+
+    // ==================== 题目选取 ====================
+    function getQuestionsByDifficulty(diff) {
+        return activeQuestionBank.filter(q => q.diff === diff);
+    }
+
+    function pickQuestion() {
+        const diff = getCurrentDifficulty();
+        let pool = getQuestionsByDifficulty(diff);
+        if (pool.length === 0) pool = activeQuestionBank.filter(q => q.diff >= diff-1 && q.diff <= diff+1);
+        if (pool.length === 0) pool = activeQuestionBank;
+
+        if (!usedQuestionsPerDiff[diff]) usedQuestionsPerDiff[diff] = [];
+        const used = usedQuestionsPerDiff[diff];
+        const availableIndices = [];
+        for (let i = 0; i < pool.length; i++) {
+            if (!used.includes(i)) availableIndices.push(i);
+        }
+        if (availableIndices.length === 0) {
+            usedQuestionsPerDiff[diff] = [];
+            availableIndices.push(...Array.from({length: pool.length}, (_,i) => i));
+        }
+        const pickIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+        usedQuestionsPerDiff[diff].push(pickIdx);
+        return pool[pickIdx];
+    }
+
+    // ==================== 渲染题目 ====================
+    function renderQuestion() {
+        currentQuestion = pickQuestion();
+        const diffNames = ['','七年级上册','七年级下册','八年级上册','八年级下册','九年级上册','九年级下册'];
+        const diffStars = ['','⭐','⭐⭐','⭐⭐⭐','⭐⭐⭐⭐','⭐⭐⭐⭐⭐','⭐⭐⭐⭐⭐⭐'];
+        $difficultyBadge.textContent = `${diffStars[currentQuestion.diff]} 难度：${diffNames[currentQuestion.diff]||'综合'}`;
+        $questionSource.textContent = `📖 ${currentQuestion.src}`;
+        $questionHint.textContent = currentQuestion.hint ? `💡 ${currentQuestion.hint}` : '';
+        const parts = currentQuestion.q.split('____');
+        let html = '';
+        for (let i = 0; i < parts.length; i++) {
+            html += escapeHTML(parts[i]);
+            if (i < parts.length - 1) html += '<span class="question-blank">____</span>';
+        }
+        $questionText.innerHTML = html;
+        $levelDisplay.textContent = getCurrentLevel();
+        $questionNumDisplay.textContent = `${getQuestionNumInLevel()}/10`;
+        $answerInput.value = '';
+        $answerInput.disabled = false;
+        isAnswerLocked = false;
+        $questionCard.classList.remove('correct-flash','wrong-flash');
+        $btnSubmit.disabled = false;
+        $btnSkip.disabled = false;
+        $answerInput.focus();
+    }
+
+    // ==================== 更新UI ====================
+    function updateScoreUI(animate=false) {
+        $scoreDisplay.textContent = score;
+        if(animate){ $scoreDisplay.classList.add('big-pulse'); setTimeout(()=>$scoreDisplay.classList.remove('big-pulse'),600); }
+        const {progress, remaining} = getProgressData();
+        $progressBar.style.width = progress+'%';
+        $progressText.textContent = `${progress}/100`;
+        $nextRewardBadge.textContent = `🎯 距奖励:${remaining}分`;
+        const iconOffset = Math.min(Math.max(progress,3),97);
+        $progressIcon.style.right = (100-iconOffset)+'%';
+        updateGarageDot();
+    }
+
+    function updateProgressOnly() {
+        const {progress} = getProgressData();
+        $progressBar.style.width = progress+'%';
+        $progressText.textContent = `${progress}/100`;
+        $nextRewardBadge.textContent = `🎯 距奖励:${getProgressData().remaining}分`;
+    }
+
+    function updateGarageDot() {
+        const total = Object.values(garage).reduce((s,c)=>s+c,0);
+        const synth = Object.values(garage).some(c=>c>=2);
+        $garageDot.style.display = (total>0 && synth) ? 'block' : 'none';
+    }
+
+    // ==================== 积分变化 ====================
+    function changeScore(delta) {
+        score += delta;
+        if (score < 0) score = 0;
+        while (score >= (rewardMilestone+1)*100) {
+            rewardMilestone++;
+            awardCar();
+        }
+        updateScoreUI(delta>0);
+        updateProgressOnly();
+        saveGame();
+    }
+
+    function awardCar() {
+        if (!garage[0]) garage[0] = 0;
+        garage[0]++;
+        showToast('🚗 恭喜！获得一辆 <b>五菱宏光</b>！', 'toast-reward');
+        spawnConfetti();
+        saveGame();
+    }
+
+    // ==================== 合成汽车 ====================
+    function synthesizeCar(levelIndex) {
+        if (!garage[levelIndex] || garage[levelIndex] < 2) return false;
+        if (levelIndex >= carLevels.length-1) { showToast('🏆 已达最高等级！','toast-info'); return false; }
+        garage[levelIndex] -= 2;
+        if (garage[levelIndex] <= 0) delete garage[levelIndex];
+        const next = levelIndex+1;
+        if (!garage[next]) garage[next] = 0;
+        garage[next]++;
+        showToast(`🔧 合成成功！2辆${carLevels[levelIndex].name} → 1辆<b>${carLevels[next].name}</b>！`,'toast-reward');
+        spawnConfetti();
+        saveGame();
+        renderGarage();
+        return true;
+    }
+
+    window._synthCar = function(idx) { synthesizeCar(idx); };
+
+    // ==================== 错题记录 ====================
+    function addWrongAnswer(userAnswer) {
+        wrongBook.push({
+            q: currentQuestion.q,
+            a: currentQuestion.a,
+            userA: userAnswer || '跳过',
+            src: currentQuestion.src,
+            timestamp: Date.now()
+        });
+        saveGame();
+    }
+
+    // ==================== 答题处理 ====================
+    function checkAnswer() {
+        if (isAnswerLocked) return;
+        const userAnswer = $answerInput.value.trim();
+        if (!userAnswer) { showToast('⚠️ 请输入答案','toast-info'); return; }
+        isAnswerLocked = true;
+        $answerInput.disabled = true;
+        $btnSubmit.disabled = true;
+        $btnSkip.disabled = true;
+
+        const correct = currentQuestion.a;
+        const normalize = s => s.replace(/[\s，。！？、；：""''（）《》\.,!?;:'"()\[\]{}]/g,'').toLowerCase();
+        const isCorrect = normalize(userAnswer) === normalize(correct) ||
+                          (normalize(correct).length>2 && normalize(correct).includes(normalize(userAnswer))) ||
+                          (normalize(userAnswer).length>2 && normalize(userAnswer).includes(normalize(correct)));
+
+        if (isCorrect) {
+            $questionCard.classList.add('correct-flash');
+            showToast('✅ 回答正确！<b>+10分</b>','toast-success');
+            changeScore(10);
+        } else {
+            $questionCard.classList.add('wrong-flash');
+            showToast(`❌ 错误！<b>-10分</b> 正确答案：${correct}`,'toast-error');
+            addWrongAnswer(userAnswer);
+            changeScore(-10);
+        }
+        setTimeout(() => advanceQuestion(), 1500);
+    }
+
+    function skipQuestion() {
+        if (isAnswerLocked) return;
+        isAnswerLocked = true;
+        $answerInput.disabled = true;
+        $btnSubmit.disabled = true;
+        $btnSkip.disabled = true;
+        $questionCard.classList.add('wrong-flash');
+        showToast(`⏭️ 跳过！<b>-10分</b> 答案：${currentQuestion.a}`,'toast-error');
+        addWrongAnswer('跳过');
+        changeScore(-10);
+        setTimeout(() => advanceQuestion(), 1500);
+    }
+
+    function advanceQuestion() {
+        const oldLevel = getCurrentLevel();
+        currentQuestionIndex++;
+        const newLevel = getCurrentLevel();
+        if (newLevel > oldLevel) {
+            const diffNames = ['','七年级上册','七年级下册','八年级上册','八年级下册','九年级上册','九年级下册'];
+            showToast(`🎊 恭喜过关！进入第${newLevel}关！难度：${diffNames[Math.min(newLevel,6)]}`,'toast-reward');
+            spawnConfetti();
+            if (usedQuestionsPerDiff[Math.min(newLevel,6)]) usedQuestionsPerDiff[Math.min(newLevel,6)] = [];
+        }
+        renderQuestion();
+        updateScoreUI(false);
+        updateProgressOnly();
+        saveGame();
+    }
+
+    // ==================== Toast与特效 ====================
+    function showToast(msg, cls='toast-info') {
+        const t = document.createElement('div');
+        t.className = `message-toast ${cls}`;
+        t.innerHTML = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2200);
+    }
+
+    function spawnConfetti() {
+        const emojis = ['🎉','🎊','✨','🌟','💫','🚗','🎁','🏆'];
+        for (let i=0;i<20;i++) {
+            const p = document.createElement('span');
+            p.className='confetti-piece';
+            p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+            p.style.left=Math.random()*90+'%';
+            p.style.top=-(Math.random()*20)+'px';
+            p.style.animationDuration=(Math.random()*2+2)+'s';
+            $confettiContainer.appendChild(p);
+            setTimeout(()=>p.remove(), 3000);
+        }
+    }
+
+    function spawnBgParticles() {
+        const chars = ['诗','词','墨','韵','🌸','🍂','📜'];
+        for (let i=0;i<15;i++) {
+            const p = document.createElement('span');
+            p.className='particle';
+            p.textContent=chars[Math.floor(Math.random()*chars.length)];
+            p.style.left=Math.random()*95+'%';
+            p.style.animationDuration=(Math.random()*10+10)+'s';
+            p.style.animationDelay=Math.random()*8+'s';
+            $particlesContainer.appendChild(p);
+        }
+    }
+
+    // ==================== 车库渲染 ====================
+    function renderGarage() {
+        const entries = Object.entries(garage).sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
+        if (entries.length===0) {
+            $garageList.innerHTML = `<div style="text-align:center;padding:20px;color:#999;">🏜️ 车库空空，快去闯关赢车吧！</div>`;
+            return;
+        }
+        let html = '';
+        entries.forEach(([lvl, cnt]) => {
+            const idx = parseInt(lvl);
+            const car = carLevels[idx];
+            const canSynth = cnt>=2 && idx<carLevels.length-1;
+            const nextCar = idx<carLevels.length-1 ? carLevels[idx+1] : null;
+            const imgHtml = car.imageUrl ? `<img src="${car.imageUrl}" class="garage-car-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" style="display:block;">` : '';
+            const emojiHtml = `<span class="garage-car-emoji" style="display:${car.imageUrl?'none':'inline-block'};">${car.icon}</span>`;
+            html += `
+            <div class="garage-item">
+                <div class="garage-car-image">${imgHtml}${emojiHtml}</div>
+                <div class="garage-car-info"><div class="garage-car-name">${car.name}</div><div class="garage-car-level">Lv.${car.level}</div></div>
+                <span class="garage-car-count">×${cnt}</span>
+                ${canSynth ? `<button class="btn btn-synth" onclick="window._synthCar(${idx})">🔧 合成 ${nextCar.icon}</button>` : (cnt>=2?'<span style="font-size:0.7rem;color:#999;">已满级</span>':'')}
+            </div>`;
+        });
+        $garageList.innerHTML = html;
+    }
+
+    // ==================== 错题本渲染 ====================
+    function renderWrongBook() {
+        if (wrongBook.length === 0) {
+            $wrongBookList.innerHTML = '<div style="text-align:center;padding:20px;color:#999;">✨ 暂无错题，继续加油！</div>';
+            $wrongCount.textContent = '0';
+        } else {
+            let html = '';
+            wrongBook.forEach((item, i) => {
+                html += `
+                <div class="wrong-item">
+                    <div class="wrong-q">📝 ${escapeHTML(item.q.replace('____','<u>____</u>'))}</div>
+                    <div class="wrong-ans">✅ 正确答案：${escapeHTML(item.a)}</div>
+                    <div class="wrong-user">❌ 你的答案：${escapeHTML(item.userA)}</div>
+                    <div class="wrong-src">📖 ${item.src}</div>
+                </div>`;
+            });
+            $wrongBookList.innerHTML = html;
+            $wrongCount.textContent = wrongBook.length;
+        }
+    }
+
+    function clearWrongBook() {
+        if (confirm('确定清空所有错题记录吗？')) {
+            wrongBook = [];
+            saveGame();
+            renderWrongBook();
+            showToast('🗑️ 错题本已清空','toast-info');
+        }
+    }
+
+    // ==================== 弹窗控制 ====================
+    function openGarage() { renderGarage(); $garageModal.style.display='flex'; }
+    function closeGarage() { $garageModal.style.display='none'; }
+    function openWrongBook() { renderWrongBook(); $wrongBookModal.style.display='flex'; }
+    function closeWrongBook() { $wrongBookModal.style.display='none'; }
+
+    // ==================== 联网更新题库 ====================
+    async function updateQuestionBankFromUrl(url) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('网络错误');
+            const data = await res.json();
+            if (!Array.isArray(data) || data.length===0 || !data[0].q || !data[0].a) throw new Error('题库格式错误');
+            return data;
+        } catch(e) {
+            throw e;
+        }
+    }
+
+    async function promptUpdateBank() {
+        const url = prompt('请输入在线题库JSON文件的URL（留空取消）：\n题库格式：[{"q":"诗句____。","a":"答案","src":"来源","diff":1},...]');
+        if (!url) return;
+        showToast('🌐 正在连接服务器更新题库...', 'toast-info');
+        try {
+            const newBank = await updateQuestionBankFromUrl(url);
+            if (confirm(`题库更新成功！共${newBank.length}道题。\n⚠️ 更新题库将重置答题进度（积分、车辆保留），确定继续吗？`)) {
+                activeQuestionBank = newBank;
+                saveQuestionBankCache();
+                currentQuestionIndex = 0;
+                resetUsedQuestions();
+                renderQuestion();
+                updateScoreUI();
+                saveGame();
+                showToast('✅ 题库已更新，进度已重置！', 'toast-success');
+            }
+        } catch(e) {
+            showToast('❌ 更新失败：' + e.message, 'toast-error');
+        }
+    }
+
+    // ==================== 重置游戏 ====================
+    function resetGame() {
+        if (confirm('⚠️ 确定重置所有游戏数据吗？（积分、车辆、错题将全部清空）')) {
+            localStorage.removeItem('poemGameState');
+            localStorage.removeItem('poemQuestionBank');
+            activeQuestionBank = [...DEFAULT_QUESTION_BANK];
+            score = 0;
+            currentQuestionIndex = 0;
+            rewardMilestone = 0;
+            garage = {};
+            wrongBook = [];
+            resetUsedQuestions();
+            renderQuestion();
+            updateScoreUI();
+            saveGame();
+            showToast('🔄 游戏已重置', 'toast-info');
+        }
+    }
+
+    // ==================== 初始化 ====================
+    function initGame() {
+        loadActiveQuestionBank();
+        const saved = loadGameState();
+        if (saved && saved.questionBankVersion) {
+            const currentVersion = getQuestionBankVersion();
+            if (saved.questionBankVersion !== currentVersion) {
+                alert('检测到题库已更新，答题进度将重置，积分和车辆保留。');
+                score = saved.score || 0;
+                garage = saved.garage || {};
+                wrongBook = saved.wrongBook || [];
+                rewardMilestone = saved.rewardMilestone || 0;
+                currentQuestionIndex = 0;
+                resetUsedQuestions();
+            } else {
+                score = saved.score;
+                currentQuestionIndex = saved.currentQuestionIndex;
+                rewardMilestone = saved.rewardMilestone;
+                garage = saved.garage || {};
+                wrongBook = saved.wrongBook || [];
+                usedQuestionsPerDiff = saved.usedQuestionsPerDiff || {};
+                if (!usedQuestionsPerDiff || Object.keys(usedQuestionsPerDiff).length===0) resetUsedQuestions();
+            }
+        } else if (saved) {
+            // 旧版存档无版本号，兼容处理
+            score = saved.score || 0;
+            currentQuestionIndex = saved.currentQuestionIndex || 0;
+            rewardMilestone = saved.rewardMilestone || 0;
+            garage = saved.garage || {};
+            wrongBook = saved.wrongBook || [];
+            usedQuestionsPerDiff = saved.usedQuestionsPerDiff || {};
+            if (!usedQuestionsPerDiff || Object.keys(usedQuestionsPerDiff).length===0) resetUsedQuestions();
+        }
+        updateScoreUI();
+        updateProgressOnly();
+        renderQuestion();
+        updateGarageDot();
+        spawnBgParticles();
+        $answerInput.focus();
+    }
+
+    // ==================== 事件绑定 ====================
+    $btnSubmit.addEventListener('click', checkAnswer);
+    $btnSkip.addEventListener('click', skipQuestion);
+    $btnGarage.addEventListener('click', openGarage);
+    $btnCloseGarage.addEventListener('click', closeGarage);
+    $('btnWrongBook').addEventListener('click', openWrongBook);
+    $('btnCloseWrongBook').addEventListener('click', closeWrongBook);
+    $btnClearWrong.addEventListener('click', clearWrongBook);
+    $('btnReset').addEventListener('click', resetGame);
+    $('btnUpdateBank').addEventListener('click', promptUpdateBank);
+    $answerInput.addEventListener('keydown', e => { if (e.key==='Enter' && !isAnswerLocked) checkAnswer(); });
+    document.addEventListener('keydown', e => { if (e.key==='Escape') { closeGarage(); closeWrongBook(); } });
+    $garageModal.addEventListener('click', e => { if (e.target===$garageModal) closeGarage(); });
+    $wrongBookModal.addEventListener('click', e => { if (e.target===$wrongBookModal) closeWrongBook(); });
+
+    // 启动
+    initGame();
+})();
+</script>
+</body>
+</html>
